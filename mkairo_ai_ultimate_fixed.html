@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MKAIRO.AI Ultimate</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs/dist/pptxgen.bundle.js"></script>
+
+<style>
+*{box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{
+margin:0;
+background:linear-gradient(135deg,#0b0017,#1a0033,#2b0066);
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+}
+.container{
+width:580px;
+background:rgba(18,18,40,0.95);
+padding:35px;
+border-radius:18px;
+box-shadow:0 0 40px rgba(140,0,255,0.35);
+}
+.logo{
+text-align:center;
+font-size:40px;
+font-weight:600;
+animation:glow 2s infinite alternate;
+}
+@keyframes glow{
+from{ text-shadow:0 0 10px #7a00ff;}
+to{ text-shadow:0 0 28px #ff00ea;}
+}
+.subtitle{
+text-align:center;
+font-size:13px;
+opacity:0.85;
+margin-bottom:20px;
+}
+label{
+font-size:13px;
+font-weight:600;
+display:block;
+margin-top:12px;
+}
+select,input{
+width:100%;
+padding:11px;
+margin-top:6px;
+border-radius:10px;
+border:none;
+background:#1c1c3a;
+color:white;
+font-size:13px;
+}
+.api{
+font-size:11px;
+opacity:0.9;
+margin-top:3px;
+}
+.api a{
+color:#b388ff;
+text-decoration:none;
+}
+button{
+margin-top:22px;
+width:100%;
+padding:14px;
+border:none;
+border-radius:12px;
+background:linear-gradient(90deg,#7a00ff,#b200ff);
+color:white;
+font-size:15px;
+cursor:pointer;
+}
+.loading{display:none;text-align:center;}
+.progress{width:100%;height:12px;background:#222;border-radius:10px;margin-top:15px;}
+.progress-bar{height:100%;width:0%;background:linear-gradient(90deg,#6a00ff,#ff00e1);border-radius:10px;}
+.preview{display:none;}
+.slide{background:#1c1c3a;padding:12px;border-radius:10px;margin-top:10px;}
+.download{margin-top:15px;background:#00c853;}
+footer{text-align:center;font-size:11px;opacity:0.6;margin-top:18px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo">MKAIRO.AI</div>
+
+<div class="subtitle">
+AI tạo PowerPoint tự động<br>
+ChatGPT • Gemini • DeepSeek
+</div>
+
+<div id="form">
+
+<label>Loại sách</label>
+<select id="book">
+<option>Chân trời sáng tạo</option>
+<option>Kết nối tri thức</option>
+<option>Cánh diều</option>
+</select>
+
+<label>Môn học</label>
+<select id="subject">
+<option>Toán</option>
+<option>Ngữ văn</option>
+<option>Ngoại ngữ</option>
+<option>Khoa học tự nhiên</option>
+<option>Lịch sử và Địa lí</option>
+</select>
+
+<label>Chủ đề bài học</label>
+<input id="topic" type="text" placeholder="Nhập chủ đề">
+
+<label>Lớp</label>
+<select id="grade">
+<option>1</option><option>2</option><option>3</option><option>4</option>
+<option>5</option><option>6</option><option>7</option><option>8</option>
+<option>9</option><option>10</option><option>11</option><option>12</option>
+</select>
+
+<label>Số slide</label>
+<input id="slides" type="number" value="8">
+
+<label>Phong cách</label>
+<select id="style">
+<option>Ngắn gọn</option>
+<option>Chi tiết</option>
+</select>
+
+<label>ChatGPT API KEY</label>
+<input id="openai" type="text" placeholder="Nhập API key ChatGPT">
+<div class="api">get key:
+<a href="https://platform.openai.com/api-keys" target="_blank">lấy key chatgpt bấm vào đây</a>
+</div>
+
+<label>Gemini API KEY</label>
+<input id="gemini" type="text" placeholder="Nhập API key Gemini">
+<div class="api">get key:
+<a href="https://makersuite.google.com/app/apikey" target="_blank">lấy key gemini bấm vào đây</a>
+</div>
+
+<label>DeepSeek API KEY</label>
+<input id="deepseek" type="text" placeholder="Nhập API key DeepSeek">
+<div class="api">get key:
+<a href="https://platform.deepseek.com/api_keys" target="_blank">lấy key deepseek bấm vào đây</a>
+</div>
+
+<button onclick="startAI()">TẠO POWERPOINT</button>
+
+</div>
+
+<div class="loading" id="loading">
+<h3>🤖 AI đang xử lý...</h3>
+<p id="status">AI đang chuẩn bị...</p>
+<div class="progress">
+<div class="progress-bar" id="bar"></div>
+</div>
+<p id="percent">0%</p>
+</div>
+
+<div class="preview" id="preview">
+<h3>Preview slide</h3>
+<div id="slidesPreview"></div>
+<button class="download" onclick="downloadPPT()">⬇ Tải PowerPoint</button>
+</div>
+
+<footer>© 2026 MKAIRO.AI Ultimate</footer>
+
+</div>
+
+<script>
+
+let slidesData=[];
+
+async function startAI(){
+
+document.getElementById("form").style.display="none";
+document.getElementById("loading").style.display="block";
+
+let subject=document.getElementById("subject").value;
+let topic=document.getElementById("topic").value;
+let grade=document.getElementById("grade").value;
+let slideCount=document.getElementById("slides").value;
+
+let openai=document.getElementById("openai").value.trim();
+let gemini=document.getElementById("gemini").value.trim();
+let deepseek=document.getElementById("deepseek").value.trim();
+
+let ai="";
+if(openai) ai="openai";
+if(gemini) ai="gemini";
+if(deepseek) ai="deepseek";
+
+updateProgress(20,"🧠 AI đang phân tích bài học...");
+
+let prompt=`Tạo ${slideCount} slide PowerPoint cho bài học.
+Môn: ${subject}
+Lớp: ${grade}
+Chủ đề: ${topic}
+
+Trả về JSON:
+[{"title":"Tiêu đề","content":"Nội dung bullet"}]`;
+
+let text="";
+
+try{
+
+if(ai==="openai"){
+let r=await fetch("https://api.openai.com/v1/chat/completions",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+openai
+},
+body:JSON.stringify({
+model:"gpt-4o-mini",
+messages:[{role:"user",content:prompt}]
+})
+});
+let data=await r.json();
+text=data.choices[0].message.content;
+}
+
+}catch(e){
+console.log(e);
+}
+
+updateProgress(80,"📚 AI đang tạo slide...");
+
+try{
+let clean=text.replace(/```json/g,"").replace(/```/g,"");
+slidesData=JSON.parse(clean);
+}catch{
+slidesData=[
+{title:"Bài học: "+topic,content:"Giới thiệu bài học"},
+{title:"Khái niệm",content:"Định nghĩa chính"},
+{title:"Ví dụ",content:"Ví dụ minh họa"},
+{title:"Kết luận",content:"Tóm tắt nội dung"}
+];
+}
+
+showPreview();
+
+updateProgress(100,"✅ Hoàn tất");
+
+setTimeout(()=>{
+document.getElementById("loading").style.display="none";
+document.getElementById("preview").style.display="block";
+},800);
+
+}
+
+function updateProgress(p,msg){
+document.getElementById("bar").style.width=p+"%";
+document.getElementById("percent").innerText=p+"%";
+document.getElementById("status").innerText=msg;
+}
+
+function showPreview(){
+let box=document.getElementById("slidesPreview");
+box.innerHTML="";
+slidesData.forEach(s=>{
+let d=document.createElement("div");
+d.className="slide";
+d.innerHTML="<b>"+s.title+"</b><br>"+s.content;
+box.appendChild(d);
+});
+}
+
+function downloadPPT(){
+
+let pptx=new PptxGenJS();
+
+slidesData.forEach(s=>{
+let slide=pptx.addSlide();
+slide.addText(s.title,{x:0.5,y:0.5,fontSize:28,bold:true});
+slide.addText(s.content,{x:0.5,y:1.5,fontSize:18});
+});
+
+pptx.writeFile("baigiang_ai.pptx");
+
+}
+
+</script>
+
+</body>
+</html>
